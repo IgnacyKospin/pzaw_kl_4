@@ -235,17 +235,66 @@ function App() {
   const [currentGuestId, setCurrentGuestId] = useState<number>(3);
 
   function verifyEmail(input: string){
-
+    return input.includes("@");
   }
   function verifyPhoneNumber(input: string){
-
+    let input_new = [...input];
+    input_new = input_new.filter(single => single !== " ");
+    input = input_new.toString();
+    if(input.length == 9){
+      if(!Number.isInteger(input)){
+        return "Is not all digits";
+      }
+    }
+    else if(input.length == 12){
+      if(!input.startsWith("+")){
+        return "Despite being 12 long, does not have a +";
+      }
+      if(!Number.isInteger(input.slice(1))){
+        return "is not all digits"
+      }
+    }
+    return true;
   }
   function handleNewGuestRegistration(newGuest: Guest){
     console.log("handling");
     
-    const errs: Partial<Record<keysof Guest, string>> = {};
-    SetGuests([...Guests, newGuest]);
-    return true;
+    const errs: Partial<Record<keyof Guest, string>> = {};
+    if(Guests.length >= 10){
+      return {max_capacity: "Reached max capacity"};
+    }
+    let new_name = newGuest.name.trim();
+    if(new_name.length === 0){
+      errs.name = "Blank name entered";
+    }
+    else if(new_name.length <= 3){
+      errs.name = "Name must be at least 3 characters long";
+    }
+    else {
+    let initials_check = new_name.split(" ");
+      if(!(initials_check.filter(single_word => single_word.charAt(0) == single_word.charAt(0).toUpperCase()).length == initials_check.length)){
+        errs.name = "All components of the name must start with capital letters"
+      }
+    }
+    
+    if(!verifyEmail(newGuest.email)){
+      errs.email = "email is incorrect";
+    }
+    let phone_ver = verifyPhoneNumber(newGuest.phone) 
+    if(typeof phone_ver == 'string'){
+      errs.phone = phone_ver;
+    }
+    if(!Object.keys(ticketType).includes(newGuest.ticketType)){
+      errs.ticketType = "Select a correct ticket type.";
+    }
+    if(Object.keys(errs).length === 0){
+      SetGuests([...Guests, newGuest]);
+      return true;
+    }
+    else{
+      return errs;
+    }
+
   }
   function retrieveNextId(){
     var id = currentGuestId + 1;
@@ -306,7 +355,7 @@ function App() {
 
         <div className="row g-4">
           {/* <!-- REGISTRATION FORM --> */}
-          <GuestRegistration handleNewGuest={handleNewGuestRegistration} retrieveNextId={retrieveNextId}/>
+          {Guests.length < 10 && <GuestRegistration handleNewGuest={handleNewGuestRegistration} retrieveNextId={retrieveNextId}/>}
 
 
           {/* <!-- GUEST LIST --> */}
