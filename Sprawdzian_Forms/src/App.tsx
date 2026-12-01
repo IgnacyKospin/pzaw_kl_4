@@ -131,7 +131,7 @@ function GuestRegistration(props: GuestRegistrationProps){
   const [email, setEmail] = useState<string>("");
   const [phoneNo, setPhoneNo] = useState<string>("");
   const [selectedTicketType, setSelectedTicketType] = useState<ticketType|false>(false)
-
+  const [Errors, setErrors] = useState<Object>({});
   function handleSubmit(event: React.SubmitEvent<HTMLFormElement>){
     event.preventDefault();
     console.log('submit');
@@ -146,6 +146,9 @@ function GuestRegistration(props: GuestRegistrationProps){
         phone: phoneNo,
         ticketType: selectedTicketType
       });
+      if(typeof res === 'object'){
+        setErrors(res);
+      }
     }
   }
 
@@ -171,14 +174,14 @@ function GuestRegistration(props: GuestRegistrationProps){
                   </label>
                   <input
                     type="text"
-                    className="form-control is-invalid"
+                    className="form-control"
                     placeholder="Jan Kowalski"
                     id='name'
                     value={name}
                     onChange={e => setName(e.currentTarget.value)}
                   />
-                  <div className="invalid-feedback">
-                    Podaj poprawne imię i nazwisko.
+                  <div>
+                    {Errors.hasOwnProperty("name") && <span>{Errors['name']}</span>}
                   </div>
 
                   <label className='form-label'>
@@ -186,31 +189,39 @@ function GuestRegistration(props: GuestRegistrationProps){
                   </label>
                   <input 
                   type='email'
-                  className='form-control is-invalid'
+                  className='form-control'
                   placeholder='emailman@gmail.com'
                   id='email'
                   value={email}
                   onChange={e => setEmail(e.currentTarget.value)}
                   />
+                  <div>
+                    {Errors.hasOwnProperty("email") && <span>{Errors['email']}</span>}
+                  </div>
 
                   <label className='form-label'>
                     Numer telefonu
                   </label>
                   <input 
                   type='tel'
-                  className='form-control is-invalid'
+                  className='form-control'
                   placeholder='123 456 789'
                   id='phoneNo'
                   value={phoneNo}
                   onChange={e => setPhoneNo(e.currentTarget.value)}
                   />
+                  <div>
+                    {Errors.hasOwnProperty("phone") && <span>{Errors['phone']}</span>}
+                  </div>
 
                   <label className='form-label'>Rodzaj biletu</label>
                   <select id='ticketType' value={selectedTicketType} onChange={e => setSelectedTicketType(e.currentTarget.value)}>
                     <option value='false'>Select a ticket</option>
                     {options_ticket}
                   </select>
-
+                  <div>
+                    {Errors.hasOwnProperty("ticketType") && <span>{Errors['ticketType']}</span>}
+                  </div>
                 </div>
 
 
@@ -323,7 +334,7 @@ function App() {
                 Zarejestrowani uczestnicy
               </div>
               <div className="display-6 fw-bold">
-                3 <span className="fs-6 text-secondary">/ 10</span>
+                {Guests.length} <span className="fs-6 text-secondary">/ 10</span>
               </div>
             </div>
           </div>
@@ -334,7 +345,7 @@ function App() {
                 Wolne miejsca
               </div>
               <div className="display-6 fw-bold text-success">
-                7
+                {10-Guests.length}
               </div>
             </div>
           </div>
