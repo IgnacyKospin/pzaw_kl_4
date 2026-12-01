@@ -1,33 +1,10 @@
 import 'bootstrap/dist/css/bootstrap.min.css'
 import './App.css'
+import { useState } from 'react';
 
-const initialGuests = [
-  {
-    id: 1,
-    name: "Anna Kowalska",
-    email: "anna@example.com",
-    phone: "+48501123456",
-    ticketType: "standard",
-  },
-  {
-    id: 2,
-    name: "Jan Nowak",
-    email: "jan@example.com",
-    phone: "+48602123456",
-    ticketType: "vip",
-  },
-  {
-    id: 3,
-    name: "Maria Wiśniewska",
-    email: "maria@example.com",
-    phone: "+48603123456",
-    ticketType: "student",
-  },
-];
-
-function App() {
-  return (
-    <>
+function NavBar(){
+  return (  
+    <>   
       {/* <!-- NAVBAR --> */}
       <nav className="navbar navbar-dark bg-dark mb-4">
         <div className="container">
@@ -39,6 +16,157 @@ function App() {
           </span>
         </div>
       </nav>
+    </> 
+  )
+}
+function AppFooter(){
+  return (<>
+    {/* <!-- FOOTER --> */}
+      <footer className="text-center text-secondary small mt-5">
+        Event Guest Manager &copy; 2026
+      </footer>
+  </>)
+}
+
+enum ticketType {
+  standard = "Standard",
+  vip = "vip",
+  student = "student"
+}
+interface Guest{
+  id: number;
+  name: string;
+  email: string;
+  phone: string;
+  ticketType: ticketType
+}
+
+
+const initialGuests: Guest[] = [
+  {
+    id: 1,
+    name: "Anna Kowalska",
+    email: "anna@example.com",
+    phone: "+48501123456",
+    ticketType: ticketType.standard,
+  },
+  {
+    id: 2,
+    name: "Jan Nowak",
+    email: "jan@example.com",
+    phone: "+48602123456",
+    ticketType: ticketType.vip,
+  },
+  {
+    id: 3,
+    name: "Maria Wiśniewska",
+    email: "maria@example.com",
+    phone: "+48603123456",
+    ticketType: ticketType.student,
+  },
+];
+
+
+
+interface PropsGuestItem{
+  guest: Guest
+}
+function GuestItem(props: PropsGuestItem){
+  var initials = props.guest.name.trim().split(" ");
+  initials = [initials[0].charAt(0), initials[1].charAt(0)];
+  return (
+    <article className="list-group-item px-0 py-3">
+                  <div className="d-flex align-items-center gap-3">
+
+                    <div className="guest-avatar">
+                      {initials[0]}{initials[1]}
+                    </div>
+
+                    <div className="flex-grow-1">
+                      <div className="fw-semibold">
+                        {props.guest.name}
+                      </div>
+                      <div className="small text-secondary">
+                        {props.guest.email}
+                      </div>
+                      <div className="small text-secondary">
+                        {props.guest.phone}
+                      </div>
+                    </div>
+
+                    <div className="text-end">
+                      <span className="badge bg-primary">
+                        {props.guest.ticketType}
+                      </span>
+                      <div className="mt-2">
+                        <button
+                          className="btn btn-sm btn-outline-danger"
+                          type="button"
+                        >
+                          Usuń
+                        </button>
+                      </div>
+                    </div>
+
+                  </div>
+
+                </article>
+  )
+}
+
+function GuestRegistration(){
+  return (
+            <div className="col-lg-4">
+            <section className="card shadow-sm p-4">
+              <h2 className="h5 fw-bold mb-3">
+                Dodaj uczestnika
+              </h2>
+
+              <form>
+
+                <div className="mb-3">
+                  <label className="form-label">
+                    Imię i nazwisko
+                  </label>
+                  <input
+                    type="text"
+                    className="form-control is-invalid"
+                    placeholder="Jan Kowalski"
+                  />
+                  <div className="invalid-feedback">
+                    Podaj poprawne imię i nazwisko.
+                  </div>
+
+                  <label className='form-label'>
+                    Adres email
+                    <input 
+                    type='email'
+                    className='form-control is-invalid'
+                    placeholder='emailman@gmail.com'/>
+                  </label>
+                </div>
+
+
+
+                <button
+                  type="submit"
+                  className="btn btn-primary w-100"
+                >
+                  Dodaj uczestnika
+                </button>
+
+              </form>
+            </section>
+          </div>
+  )
+}
+
+
+function App() {
+  const [Guests, SetGuests] = useState<Guest[]>(initialGuests);
+  return (
+    <>
+      <NavBar />
 
       <main className="container pb-5">
         {/* <!-- HEADER --> */}
@@ -173,126 +301,10 @@ function App() {
 
               {/* <!-- GUEST ITEMS --> */}
               <div className="list-group list-group-flush">
-
-                {/* <!-- GUEST 1 --> */}
-                <article className="list-group-item px-0 py-3">
-
-                  <div className="d-flex align-items-center gap-3">
-
-                    <div className="guest-avatar">
-                      AK
-                    </div>
-
-                    <div className="flex-grow-1">
-                      <div className="fw-semibold">
-                        Anna Kowalska
-                      </div>
-                      <div className="small text-secondary">
-                        anna@example.com
-                      </div>
-                      <div className="small text-secondary">
-                        501123456
-                      </div>
-                    </div>
-
-                    <div className="text-end">
-                      <span className="badge bg-primary">
-                        Standard
-                      </span>
-                      <div className="mt-2">
-                        <button
-                          className="btn btn-sm btn-outline-danger"
-                          type="button"
-                        >
-                          Usuń
-                        </button>
-                      </div>
-                    </div>
-
-                  </div>
-
-                </article>
-
-
-                {/* <!-- GUEST 2 --> */}
-                <article className="list-group-item px-0 py-3">
-
-                  <div className="d-flex align-items-center gap-3">
-
-                    <div className="guest-avatar">
-                      JN
-                    </div>
-
-                    <div className="flex-grow-1">
-                      <div className="fw-semibold">
-                        Jan Nowak
-                      </div>
-                      <div className="small text-secondary">
-                        jan@example.com
-                      </div>
-                      <div className="small text-secondary">
-                        602123456
-                      </div>
-                    </div>
-
-                    <div className="text-end">
-                      <span className="badge bg-warning text-dark">
-                        VIP
-                      </span>
-                      <div className="mt-2">
-                        <button
-                          className="btn btn-sm btn-outline-danger"
-                          type="button"
-                        >
-                          Usuń
-                        </button>
-                      </div>
-                    </div>
-
-                  </div>
-
-                </article>
-
-
-                {/* <!-- GUEST 3 --> */}
-                <article className="list-group-item px-0 py-3">
-
-                  <div className="d-flex align-items-center gap-3">
-
-                    <div className="guest-avatar">
-                      MW
-                    </div>
-
-                    <div className="flex-grow-1">
-                      <div className="fw-semibold">
-                        Maria Wiśniewska
-                      </div>
-                      <div className="small text-secondary">
-                        maria@example.com
-                      </div>
-                      <div className="small text-secondary">
-                        603123456
-                      </div>
-                    </div>
-
-                    <div className="text-end">
-                      <span className="badge bg-success">
-                        Student
-                      </span>
-                      <div className="mt-2">
-                        <button
-                          className="btn btn-sm btn-outline-danger"
-                          type="button"
-                        >
-                          Usuń
-                        </button>
-                      </div>
-                    </div>
-
-                  </div>
-
-                </article>
-
+                
+                {Guests.map(guest => (
+                  <GuestItem key={guest.id} guest={guest} />
+                ))}
               </div>
 
 
@@ -308,10 +320,7 @@ function App() {
         </div>
 
 
-        {/* <!-- FOOTER --> */}
-        <footer className="text-center text-secondary small mt-5">
-          Event Guest Manager &copy; 2026
-        </footer>
+        <AppFooter />
 
       </main>
     </>
