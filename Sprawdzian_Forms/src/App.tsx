@@ -30,8 +30,11 @@ function AppFooter(){
 
 enum ticketType {
   standard = "Standard",
-  vip = "vip",
-  student = "student"
+  vip = "Vip",
+  student = "Student",
+  premium = "Premium",
+  speaker = "Speaker"
+
 }
 interface Guest{
   id: number;
@@ -73,13 +76,17 @@ interface PropsGuestItem{
 }
 function GuestItem(props: PropsGuestItem){
   var initials = props.guest.name.trim().split(" ");
-  initials = [initials[0].charAt(0), initials[1].charAt(0)];
+  var new_initials = "";
+  initials.forEach(word => {
+    let to_add = word.charAt(0);
+    new_initials += to_add;
+  })
   return (
     <article className="list-group-item px-0 py-3">
                   <div className="d-flex align-items-center gap-3">
 
                     <div className="guest-avatar">
-                      {initials[0]}{initials[1]}
+                      {new_initials}
                     </div>
 
                     <div className="flex-grow-1">
@@ -114,7 +121,41 @@ function GuestItem(props: PropsGuestItem){
   )
 }
 
-function GuestRegistration(){
+interface GuestRegistrationProps{
+  handleNewGuest: (newGuest: Guest) => object|boolean;
+  retrieveNextId: () => number;
+}
+function GuestRegistration(props: GuestRegistrationProps){
+
+  const [name, setName] = useState<string>("");
+  const [email, setEmail] = useState<string>("");
+  const [phoneNo, setPhoneNo] = useState<string>("");
+  const [selectedTicketType, setSelectedTicketType] = useState<ticketType|false>(false)
+
+  function handleSubmit(event: React.SubmitEvent<HTMLFormElement>){
+    event.preventDefault();
+    console.log('submit');
+    if(!phoneNo.startsWith("+")){
+      setPhoneNo("+48"+phoneNo);
+    }
+    if(Object.keys(ticketType).includes(selectedTicketType)){
+      let res: boolean|object = props.handleNewGuest({
+        id: props.retrieveNextId(),
+        name: name,
+        email: email,
+        phone: phoneNo,
+        ticketType: selectedTicketType
+      });
+    }
+  }
+
+  let options_ticket = [];
+  for(let ticket in ticketType){
+    //i assure this works ignore error 
+    options_ticket.push(
+      <option key={ticket} value={ticket}>{ticketType[ticket]}</option>
+    );
+  }
   return (
             <div className="col-lg-4">
             <section className="card shadow-sm p-4">
@@ -122,7 +163,7 @@ function GuestRegistration(){
                 Dodaj uczestnika
               </h2>
 
-              <form>
+              <form onSubmit={handleSubmit}>
 
                 <div className="mb-3">
                   <label className="form-label">
@@ -132,6 +173,9 @@ function GuestRegistration(){
                     type="text"
                     className="form-control is-invalid"
                     placeholder="Jan Kowalski"
+                    id='name'
+                    value={name}
+                    onChange={e => setName(e.currentTarget.value)}
                   />
                   <div className="invalid-feedback">
                     Podaj poprawne imię i nazwisko.
@@ -139,11 +183,34 @@ function GuestRegistration(){
 
                   <label className='form-label'>
                     Adres email
-                    <input 
-                    type='email'
-                    className='form-control is-invalid'
-                    placeholder='emailman@gmail.com'/>
                   </label>
+                  <input 
+                  type='email'
+                  className='form-control is-invalid'
+                  placeholder='emailman@gmail.com'
+                  id='email'
+                  value={email}
+                  onChange={e => setEmail(e.currentTarget.value)}
+                  />
+
+                  <label className='form-label'>
+                    Numer telefonu
+                  </label>
+                  <input 
+                  type='tel'
+                  className='form-control is-invalid'
+                  placeholder='123 456 789'
+                  id='phoneNo'
+                  value={phoneNo}
+                  onChange={e => setPhoneNo(e.currentTarget.value)}
+                  />
+
+                  <label className='form-label'>Rodzaj biletu</label>
+                  <select id='ticketType' value={selectedTicketType} onChange={e => setSelectedTicketType(e.currentTarget.value)}>
+                    <option value='false'>Select a ticket</option>
+                    {options_ticket}
+                  </select>
+
                 </div>
 
 
@@ -151,6 +218,7 @@ function GuestRegistration(){
                 <button
                   type="submit"
                   className="btn btn-primary w-100"
+                  
                 >
                   Dodaj uczestnika
                 </button>
@@ -164,6 +232,26 @@ function GuestRegistration(){
 
 function App() {
   const [Guests, SetGuests] = useState<Guest[]>(initialGuests);
+  const [currentGuestId, setCurrentGuestId] = useState<number>(3);
+
+  function verifyEmail(input: string){
+
+  }
+  function verifyPhoneNumber(input: string){
+
+  }
+  function handleNewGuestRegistration(newGuest: Guest){
+    console.log("handling");
+    
+    const errs: Partial<Record<keysof Guest, string>> = {};
+    SetGuests([...Guests, newGuest]);
+    return true;
+  }
+  function retrieveNextId(){
+    var id = currentGuestId + 1;
+    setCurrentGuestId(id);
+    return id;
+  }
   return (
     <>
       <NavBar />
@@ -218,41 +306,7 @@ function App() {
 
         <div className="row g-4">
           {/* <!-- REGISTRATION FORM --> */}
-          <div className="col-lg-4">
-            <section className="card shadow-sm p-4">
-              <h2 className="h5 fw-bold mb-3">
-                Dodaj uczestnika
-              </h2>
-
-              <form>
-
-                <div className="mb-3">
-                  <label className="form-label">
-                    Imię i nazwisko
-                  </label>
-                  <input
-                    type="text"
-                    className="form-control is-invalid"
-                    placeholder="Jan Kowalski"
-                  />
-                  <div className="invalid-feedback">
-                    Podaj poprawne imię i nazwisko.
-                  </div>
-                </div>
-
-
-                {/* TODO: Registration form */}
-
-                <button
-                  type="submit"
-                  className="btn btn-primary w-100"
-                >
-                  Dodaj uczestnika
-                </button>
-
-              </form>
-            </section>
-          </div>
+          <GuestRegistration handleNewGuest={handleNewGuestRegistration} retrieveNextId={retrieveNextId}/>
 
 
           {/* <!-- GUEST LIST --> */}
